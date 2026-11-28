@@ -1,0 +1,26 @@
+{
+  "reference_notebook": "Tumor segementation and classification colab notebooks/Run8_31_organized.ipynb",
+  "reference_sha256": "5b3c72e5210f38adb5daad2317ba6fdb9c0330b171c398e9c027350a1781f0d1",
+  "reference_cells": [
+    25,
+    39
+  ],
+  "checks": [
+    {
+      "sample": "sample-1.png",
+      "source_checksum_match": true,
+      "notebook_image_and_crop_tensor_exact_match": true
+    },
+    {
+      "sample": "sample-2.png",
+      "source_checksum_match": true,
+      "notebook_image_and_crop_tensor_exact_match": true
+    },
+    {
+      "sample": "sample-3.png",
+      "source_checksum_match": true,
+      "notebook_image_and_crop_tensor_exact_match": true
+    }
+  ],
+  "scope": "Input equivalence to notebook functions, not proof of checkpoint training provenance or clinical accuracy."
+}

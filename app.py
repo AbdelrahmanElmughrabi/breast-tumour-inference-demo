@@ -202,6 +202,7 @@ def format_result(image, out, elapsed):
         "size": {"width": int(rgb.shape[1]), "height": int(rgb.shape[0])},
         "detections": [{**d, "box": list(d["box"])} for d in detections],
         "boxes": boxes,
+        "segmentation_pixels": int(mask.sum()),
         "cam_available": cam_available,
         "cam_target": "malignant",
         "images": {

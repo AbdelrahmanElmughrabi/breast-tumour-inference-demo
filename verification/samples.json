@@ -3,33 +3,41 @@
   "sample_checksums_match": true,
   "live_api_samples": [
     {
-      "file": "sample-1.png",
-      "label": "Malignant",
-      "confidence": 0.999997615814209,
-      "detections": 1,
-      "cam_available": true,
-      "wall_seconds": 5.51,
-      "response_bytes": 120933
-    },
-    {
-      "file": "sample-2.png",
-      "label": "Malignant",
-      "confidence": 0.7067283391952515,
-      "detections": 1,
-      "cam_available": true,
-      "wall_seconds": 0.489,
-      "response_bytes": 130205
-    },
-    {
-      "file": "sample-3.png",
+      "sample": "sample-1.png",
+      "first_request": true,
+      "wall_seconds": 5.791,
+      "inference_seconds": 5.679,
       "label": "Benign",
-      "confidence": 1.0,
+      "confidence": 0.5528622567653656,
       "detections": 1,
       "cam_available": true,
-      "wall_seconds": 0.413,
-      "response_bytes": 142165
+      "segmentation_pixels": 10547,
+      "response_bytes": 121365
+    },
+    {
+      "sample": "sample-2.png",
+      "first_request": false,
+      "wall_seconds": 0.474,
+      "inference_seconds": 0.383,
+      "label": "Malignant",
+      "confidence": 0.9688140153884888,
+      "detections": 1,
+      "cam_available": true,
+      "segmentation_pixels": 2816,
+      "response_bytes": 130929
+    },
+    {
+      "sample": "sample-3.png",
+      "first_request": false,
+      "wall_seconds": 0.393,
+      "inference_seconds": 0.315,
+      "label": "Malignant",
+      "confidence": 0.823237955570221,
+      "detections": 1,
+      "cam_available": true,
+      "segmentation_pixels": 8409,
+      "response_bytes": 142170
     }
   ],
-  "pdf_pages": 1,
-  "scope": "Functional tests on three selected scans; not an accuracy evaluation."
+  "scope": "Functional checks; sample-1 is a false negative and sample-3 is a false positive against source annotations. Not an accuracy evaluation."
 }

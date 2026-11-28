@@ -15,57 +15,47 @@
   "strict_checkpoint_load": true,
   "weight_checksums_match": true,
   "temperature": 1.6863961219787598,
-  "rss_mib": 1563.0,
-  "peak_rss_mib": 1566.1,
+  "rss_mib": 1714.4,
+  "peak_rss_mib": 1736.4,
   "samples": [
     {
-      "sample": "Mass-Test_P_00016_LEFT_CC_FULL_255536750111234655207151937412512488011.png",
+      "sample": "sample-1.png",
       "first_request": true,
-      "wall_seconds": 9.399,
-      "inference_seconds": 9.293,
+      "wall_seconds": 5.791,
+      "inference_seconds": 5.679,
       "label": "Benign",
-      "confidence": 1.0,
+      "confidence": 0.5528622567653656,
       "detections": 1,
       "cam_available": true,
-      "response_bytes": 42991
+      "segmentation_pixels": 10547,
+      "response_bytes": 121365
     },
     {
-      "sample": "Mass-Test_P_00016_LEFT_MLO_FULL_270374394211018877933728411350650815552.png",
+      "sample": "sample-2.png",
       "first_request": false,
-      "wall_seconds": 0.656,
-      "inference_seconds": 0.626,
+      "wall_seconds": 0.474,
+      "inference_seconds": 0.383,
       "label": "Malignant",
-      "confidence": 0.9997627139091492,
+      "confidence": 0.9688140153884888,
       "detections": 1,
       "cam_available": true,
-      "response_bytes": 48614
+      "segmentation_pixels": 2816,
+      "response_bytes": 130929
     },
     {
-      "sample": "Mass-Test_P_00032_RIGHT_CC_FULL_223625729711909301138686555071367474770.png",
+      "sample": "sample-3.png",
       "first_request": false,
-      "wall_seconds": 0.471,
-      "inference_seconds": 0.448,
-      "label": "No Detection",
-      "confidence": null,
-      "detections": 0,
-      "cam_available": false,
-      "response_bytes": 35366
+      "wall_seconds": 0.393,
+      "inference_seconds": 0.315,
+      "label": "Malignant",
+      "confidence": 0.823237955570221,
+      "detections": 1,
+      "cam_available": true,
+      "segmentation_pixels": 8409,
+      "response_bytes": 142170
     }
   ],
   "blank_image_policy": "pass",
-  "scope": "Local functional and parity checks on these samples, not a clinical accuracy evaluation.",
-  "reference_parity": [
-    {
-      "sample": "Mass-Test_P_00016_LEFT_CC_FULL_255536750111234655207151937412512488011.png",
-      "preprocessing_mask_probabilities_and_available_cam": "match"
-    },
-    {
-      "sample": "Mass-Test_P_00016_LEFT_MLO_FULL_270374394211018877933728411350650815552.png",
-      "preprocessing_mask_probabilities_and_available_cam": "match"
-    },
-    {
-      "sample": "Mass-Test_P_00032_RIGHT_CC_FULL_223625729711909301138686555071367474770.png",
-      "preprocessing_mask_probabilities_and_available_cam": "match"
-    }
-  ]
+  "preprocessing": "Run8_31_organized.ipynb CropDS: resize replicated grayscale crop, then (x/255 - 0.5)/0.5",
+  "scope": "Local functional checks on these samples, not a clinical accuracy evaluation."
 }

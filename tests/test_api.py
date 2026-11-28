@@ -86,6 +86,7 @@ class ResultPolicyTests(TestCase):
         self.assertIsNone(result["images"]["heatmap"])
         self.assertIsNone(result["confidence"])
         self.assertFalse(result["cam_available"])
+        self.assertEqual(result["segmentation_pixels"], 64 * 64)
 
 
 class DicomBoundaryTests(TestCase):

@@ -1,7 +1,7 @@
 """
 Run 8.31 Inference Pipeline
 ============================
-Implements the exact notebook pipeline:
+Implements the notebook-aligned two-stage pipeline:
 
   Stage 1 — detector_yolov8s.pt  (YOLOv8s, imgsz=640, conf=0.20)
   Stage 2 — segmenter_bias_fixed_2cls.pth  (EfficientNet-B0 + UNet++,
@@ -9,7 +9,7 @@ Implements the exact notebook pipeline:
 
 Pipeline per detection:
   CLAHE image → YOLO → bbox → expand by CROP_MARGIN=25%
-  → crop → filter fusion (CLAHE / unsharp / top-hat → 3-ch)
+  → crop of the CLAHE-enhanced, replicated grayscale image
   → resize to 256 px → normalise (x-0.5)/0.5
   → EfficientNet UNet++ → temperature-scaled softmax
   → threshold 0.50 → Malignant / Benign (max-voting across crops)
@@ -85,24 +85,24 @@ def _load_raw_rgb(img: np.ndarray) -> np.ndarray:
     Prepare a decoded image as uint8 RGB with profile-windowing + CLAHE.
     YOLO was trained on CLAHE-enhanced mammograms so this must match.
     """
-    # Normalise to uint8 first
+    # Keep the original precision until breast-profile windowing.
     if img.ndim == 2:
-        gray = _normalize_to_uint8(img)
+        gray = img
     elif img.ndim == 3:
         ch = img.shape[2]
         if ch == 1:
-            gray = _normalize_to_uint8(img[:, :, 0])
+            gray = img[:, :, 0]
         elif ch == 3:
-            gray = cv2.cvtColor(_normalize_to_uint8(img), cv2.COLOR_BGR2GRAY)
+            gray = cv2.cvtColor(img.astype(np.float32), cv2.COLOR_BGR2GRAY)
         elif ch == 4:
-            gray = cv2.cvtColor(_normalize_to_uint8(img), cv2.COLOR_BGRA2GRAY)
+            gray = cv2.cvtColor(img.astype(np.float32), cv2.COLOR_BGRA2GRAY)
         else:
             raise ValueError(f"Unsupported channel count {ch}")
     else:
         raise ValueError(f"Unsupported image shape {img.shape}")
 
     # Profile-window + CLAHE (matches YOLO training preprocessing)
-    img_f = gray.astype(np.float32)
+    img_f = np.nan_to_num(gray.astype(np.float32), nan=0, posinf=255, neginf=0)
     profile = img_f > (img_f.max() * 0.05)
     lo = float(img_f[profile].min()) if profile.any() else float(img_f.min())
     hi = float(img_f[profile].max()) if profile.any() else float(img_f.max())
@@ -111,32 +111,6 @@ def _load_raw_rgb(img: np.ndarray) -> np.ndarray:
     enhanced = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(img_u8)
 
     return cv2.cvtColor(enhanced, cv2.COLOR_GRAY2RGB)
-
-
-def _make_fused_3ch(rgb_crop: np.ndarray) -> np.ndarray:
-    """
-    Filter fusion — converts a crop to the 3-channel input the classifier
-    was trained on:
-      ch0 = CLAHE-enhanced grayscale
-      ch1 = unsharp-mask sharpened grayscale
-      ch2 = top-hat morphological residual
-    """
-    gray = cv2.cvtColor(rgb_crop, cv2.COLOR_RGB2GRAY)
-    if gray.dtype != np.uint8:
-        gray = _normalize_to_uint8(gray)
-
-    ch0 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
-
-    blurred = cv2.GaussianBlur(gray, (0, 0), 3.0)
-    ch1 = np.clip(
-        gray.astype(np.float32) * 1.5 - blurred.astype(np.float32) * 0.5,
-        0, 255,
-    ).astype(np.uint8)
-
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    ch2 = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
-
-    return cv2.merge([ch0, ch1, ch2])   # (H, W, 3) uint8
 
 
 def _expand_bbox_crop(rgb: np.ndarray, b: np.ndarray,
@@ -159,11 +133,10 @@ def _expand_bbox_crop(rgb: np.ndarray, b: np.ndarray,
 
 def _preprocess_for_classifier(crop_rgb: np.ndarray) -> torch.Tensor:
     """
-    Apply filter fusion → resize to CLASSIFIER_IMGSZ → normalise.
+    Resize the replicated grayscale crop and normalise, matching notebook CropDS.
     Returns a (1, 3, 256, 256) float32 tensor.
     """
-    fused = _make_fused_3ch(crop_rgb)
-    resized = cv2.resize(fused, (CLASSIFIER_IMGSZ, CLASSIFIER_IMGSZ),
+    resized = cv2.resize(crop_rgb, (CLASSIFIER_IMGSZ, CLASSIFIER_IMGSZ),
                          interpolation=cv2.INTER_LINEAR)
     t = torch.from_numpy(resized).float().permute(2, 0, 1) / 255.0
     t = (t - NORM_MEAN) / NORM_STD
@@ -230,7 +203,7 @@ class Run831Pipeline:
 
     Preprocessing:
       CLAHE image → YOLO (640 px, conf=0.20)
-      → bbox expanded by 25% margin → filter fusion (CLAHE/unsharp/tophat)
+      → bbox expanded by 25% margin → replicated grayscale crop
       → 256 px resize → (x-0.5)/0.5
 
     Classification:
@@ -353,7 +326,7 @@ class Run831Pipeline:
             order = confs_nms.argsort()[::-1][:YOLO_TOPK]
             logger.debug("[Run831] After NMS/top-k: %d detections.", len(order))
 
-            # ── Stage 2: bbox+margin crop → filter fusion → classifier ─
+            # ── Stage 2: bbox+margin crop → classifier and segmenter ─
             for k in order:
                 b = boxes_nms[k]
 

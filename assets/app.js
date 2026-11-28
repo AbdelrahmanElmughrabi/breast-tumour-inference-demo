@@ -120,7 +120,9 @@ async function displayResult(data) {
     : 'The selected region was classified as ' + data.label.toLowerCase() + '. A malignant prediction takes priority when multiple regions are detected.';
   $('segmentation-note').textContent = none
     ? 'No segmentation was generated because no region was classified.'
-    : 'The red overlay marks the predicted mass region.';
+    : data.segmentation_pixels > 0
+      ? 'The red overlay is the predicted segmentation. Boxes show the larger crop regions.'
+      : 'No pixels exceeded the segmentation threshold. Boxes show crop regions only.';
   $('heatmap-unavailable').hidden = data.cam_available;
   $('heatmap-unavailable').textContent = none
     ? 'No region was classified. There is no activation map.'

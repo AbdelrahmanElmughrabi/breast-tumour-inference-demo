@@ -24,7 +24,7 @@
     <section id="upload" aria-labelledby="upload-title">
       <div class="page-heading">
         <h1 id="upload-title" tabindex="-1">Breast tumour scan analysis</h1>
-        <p>Explore the model’s detection, segmentation, and classification of a research mammogram.</p>
+        <p>Explore the model's detection, segmentation, and classification of a research mammogram.</p>
       </div>
       <div class="upload-layout">
         <div class="upload-workspace">
@@ -65,8 +65,8 @@
           <p>The saved models first locate candidate mass regions, then segment and classify each detected region.</p>
           <dl class="output-list">
             <div><dt>Segmentation</dt><dd>See the predicted mass region overlaid on the scan.</dd></div>
-            <div><dt>Classification</dt><dd>Review the model’s benign or malignant prediction and confidence.</dd></div>
-            <div><dt>Grad-CAM++</dt><dd>Explore the regions influencing the model’s malignant-class score.</dd></div>
+            <div><dt>Classification</dt><dd>Review the model's benign or malignant prediction and confidence.</dd></div>
+            <div><dt>Grad-CAM++</dt><dd>Explore the regions influencing the model's malignant-class score.</dd></div>
           </dl>
           <p class="privacy-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" stroke-width="1.5"/></svg>Scans are processed in memory and are not saved by this app.</p>
         </aside>
@@ -88,7 +88,7 @@
       </div>
       <div class="view-controls ui-only" role="group" aria-label="View options">
         <span>View options</span>
-        <label><input id="show-boxes" type="checkbox" checked> Region boxes</label>
+        <label><input id="show-boxes" type="checkbox" checked> Crop region boxes</label>
         <label><input id="show-overlays" type="checkbox" checked> Mask and heatmap</label>
       </div>
       <div class="results-grid">
@@ -100,7 +100,7 @@
         <figure class="image-panel">
           <figcaption>Segmentation overlay</figcaption>
           <div class="image-stage"><canvas id="segmentation" role="img" aria-label="Predicted segmentation over the mammogram">Segmentation overlay</canvas></div>
-          <p id="segmentation-note">The red overlay marks the predicted mass region.</p>
+          <p id="segmentation-note">The red overlay is the predicted segmentation. Boxes show the larger crop regions.</p>
         </figure>
         <figure class="image-panel">
           <figcaption>Grad-CAM++ overlay</figcaption>

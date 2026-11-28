@@ -1,4 +1,4 @@
-"""Benchmark real CPU inference and optionally compare it with the original pipeline."""
+"""Check the saved artifacts and benchmark real CPU inference through the API."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", type=Path, action="append", required=True)
-    parser.add_argument("--reference-repo", type=Path)
+    parser.add_argument("--require-segmentation", action="store_true")
     args = parser.parse_args()
 
     import app as web
@@ -41,11 +41,15 @@ def main():
         assert len(response.content) < 4_500_000
         assert data["images"]["original"].startswith("data:image/jpeg;base64,")
         assert (data["images"]["heatmap"] is not None) == data["cam_available"]
+        if args.require_segmentation:
+            assert data["segmentation_pixels"] > 0, image_path.name
         row = {"sample": image_path.name, "first_request": index == 0,
                "wall_seconds": round(wall_seconds, 3),
                "inference_seconds": data["elapsed_seconds"], "label": data["label"],
                "confidence": data["confidence"], "detections": len(data["detections"]),
-               "cam_available": data["cam_available"], "response_bytes": len(response.content)}
+               "cam_available": data["cam_available"],
+               "segmentation_pixels": data["segmentation_pixels"],
+               "response_bytes": len(response.content)}
         timings.append(row)
         print(json.dumps(row), flush=True)
 
@@ -58,6 +62,7 @@ def main():
     blank = blank.json()
     assert blank["label"] == "No Detection" and blank["confidence"] is None
     assert blank["images"]["heatmap"] is None
+    assert blank["segmentation_pixels"] == 0
 
     memory = psutil.Process().memory_info()
     report = {
@@ -71,57 +76,13 @@ def main():
         "rss_mib": round(memory.rss / 1024**2, 1),
         "peak_rss_mib": round(getattr(memory, "peak_wset", memory.rss) / 1024**2, 1),
         "samples": timings, "blank_image_policy": "pass",
-        "scope": "Local functional and parity checks on these samples, not a clinical accuracy evaluation.",
+        "preprocessing": "Run8_31_organized.ipynb CropDS: resize replicated grayscale crop, then (x/255 - 0.5)/0.5",
+        "scope": "Local functional checks on these samples, not a clinical accuracy evaluation.",
     }
-    if args.reference_repo:
-        import types
-        import torch
-        from torch import nn
-        sys.path.insert(0, str(args.reference_repo))
-        from src.model import Run85UNetPlusPlus
-
-        class ModelWithTemperature(nn.Module):
-            def __init__(self, model):
-                super().__init__()
-                self.model = model
-                self.temperature = nn.Parameter(torch.ones(1) * 1.5)
-
-            def forward(self, x):
-                seg, cls = self.model(x)
-                temperature = self.temperature.unsqueeze(1).expand(cls.size(0), cls.size(1))
-                return seg, cls / temperature
-
-        # Only the desktop temperature-wrapper import is substituted; the original
-        # detector, preprocessing, crop, segmentation, classifier and CAM code run unchanged.
-        shim = types.ModuleType("src.inference")
-        shim.ModelWithTemperature = ModelWithTemperature
-        sys.modules["src.inference"] = shim
-        from src.run831_pipeline import Run831Pipeline
-        reference = Run831Pipeline(
-            args.reference_repo / "models/detector_yolov8s.pt",
-            args.reference_repo / "models/segmenter_bias_fixed_2cls.pth",
-            torch.device("cpu"),
-        )
-        reference.load()
-        parity = []
-        for path in args.image:
-            candidate = web.get_pipeline().predict(cv2.imread(str(path), cv2.IMREAD_UNCHANGED))
-            baseline = reference.predict(str(path))
-            np.testing.assert_array_equal(candidate["rgb"], baseline["rgb"])
-            np.testing.assert_allclose(candidate["mask"], baseline["mask"], atol=1e-6)
-            assert len(candidate["dets"]) == len(baseline["dets"])
-            for left, right in zip(candidate["dets"], baseline["dets"]):
-                assert left["box"] == right["box"]
-                assert abs(left["p_malig"] - right["p_malig"]) < 1e-6
-            if candidate["cam_available"]:
-                np.testing.assert_allclose(candidate["cam"], baseline["cam"], atol=1e-6)
-            parity.append({"sample": path.name, "preprocessing_mask_probabilities_and_available_cam": "match"})
-        report["reference_parity"] = parity
-
     output = ROOT / "verification/cpu.json"
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k not in ("environment", "samples", "reference_parity")}, indent=2))
+    print(json.dumps({k: v for k, v in report.items() if k not in ("environment", "samples")}, indent=2))
     print("Verification report:", output)
 
 
