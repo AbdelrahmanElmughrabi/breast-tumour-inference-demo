@@ -1,0 +1,24 @@
+# Local configuration and dependencies
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.vercel/
+
+# Generated files and research artifacts
+dist/
+build/
+data/
+outputs/
+runs/
+*.log
+
+# Keep only the two deployed model files
+models/*
+!models/detector_yolov8s.pt
+!models/segmenter_bias_fixed_2cls.pth
