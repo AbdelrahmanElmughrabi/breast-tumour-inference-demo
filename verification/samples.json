@@ -1,0 +1,35 @@
+{
+  "dataset": "https://www.kaggle.com/datasets/abdelrahmanelmugh/cbis-ddsm-1024fixed2",
+  "sample_checksums_match": true,
+  "live_api_samples": [
+    {
+      "file": "sample-1.png",
+      "label": "Malignant",
+      "confidence": 0.999997615814209,
+      "detections": 1,
+      "cam_available": true,
+      "wall_seconds": 5.51,
+      "response_bytes": 120933
+    },
+    {
+      "file": "sample-2.png",
+      "label": "Malignant",
+      "confidence": 0.7067283391952515,
+      "detections": 1,
+      "cam_available": true,
+      "wall_seconds": 0.489,
+      "response_bytes": 130205
+    },
+    {
+      "file": "sample-3.png",
+      "label": "Benign",
+      "confidence": 1.0,
+      "detections": 1,
+      "cam_available": true,
+      "wall_seconds": 0.413,
+      "response_bytes": 142165
+    }
+  ],
+  "pdf_pages": 1,
+  "scope": "Functional tests on three selected scans; not an accuracy evaluation."
+}

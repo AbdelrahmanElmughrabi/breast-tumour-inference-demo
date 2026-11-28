@@ -22,3 +22,11 @@ runs/
 models/*
 !models/detector_yolov8s.pt
 !models/segmenter_bias_fixed_2cls.pth
+!models/manifest.json
+
+# Local runtime settings
+Ultralytics/
+
+# Local visual verification artifacts
+verification/*.pdf
+verification/*.png

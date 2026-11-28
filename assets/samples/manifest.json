@@ -1,0 +1,40 @@
+{
+  "dataset": "https://www.kaggle.com/datasets/abdelrahmanelmugh/cbis-ddsm-1024fixed2",
+  "collection": "https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY",
+  "license": "https://creativecommons.org/licenses/by/3.0/",
+  "samples": [
+    {
+      "file": "sample-1.png",
+      "source_file": "CBIS-DDSM-1024fixed2/full/Mass-Test_P_00016_LEFT_CC_FULL_255536750111234655207151937412512488011.png",
+      "case_id": "Mass-Test_P_00016_LEFT_CC_1",
+      "source_annotation": "MALIGNANT",
+      "split": "Test",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 261941,
+      "sha256": "a0c0834cc640927efd522727348c0c9bb9cbc7ef09fe19bc808d074cd93c735f"
+    },
+    {
+      "file": "sample-2.png",
+      "source_file": "CBIS-DDSM-1024fixed2/full/Mass-Test_P_00016_LEFT_MLO_FULL_270374394211018877933728411350650815552.png",
+      "case_id": "Mass-Test_P_00016_LEFT_MLO_1",
+      "source_annotation": "MALIGNANT",
+      "split": "Test",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 291551,
+      "sha256": "87f6e5e22f71faf53c2e24eaf3ce6729678ddccfb05ee0c900c04d6b81b51617"
+    },
+    {
+      "file": "sample-3.png",
+      "source_file": "CBIS-DDSM-1024fixed2/full/Mass-Test_P_00032_RIGHT_CC_FULL_223625729711909301138686555071367474770.png",
+      "case_id": "Mass-Test_P_00032_RIGHT_CC_1",
+      "source_annotation": "BENIGN",
+      "split": "Test",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 337270,
+      "sha256": "c1d892e2048e17129d6f03e24d5ca02813c45726072e53d3c53292dcd0bf8394"
+    }
+  ]
+}

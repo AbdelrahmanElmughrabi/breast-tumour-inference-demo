@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A working research demo for breast tumour detection, segmentation and classification.">
+  <meta name="theme-color" content="#eef5f7">
+  <title>Breast Tumour Analysis Workstation</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Breast Tumour Analysis Workstation home">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="currentColor"/><path d="M13 18v-5h5m4 0h5v5m0 4v5h-5m-4 0h-5v-5" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="4" stroke="white" stroke-width="2"/></svg>
+      <span>Breast Tumour<span class="brand-detail">Analysis workstation</span></span>
+    </a>
+    <span class="prototype-label">Research prototype</span>
+  </header>
+
+  <main id="main">
+    <div id="error" class="error-message" role="alert" hidden></div>
+    <section id="upload" aria-labelledby="upload-title">
+      <div class="page-heading">
+        <h1 id="upload-title" tabindex="-1">Breast tumour scan analysis</h1>
+        <p>Explore the model’s detection, segmentation, and classification of a research mammogram.</p>
+      </div>
+      <div class="upload-layout">
+        <div class="upload-workspace">
+          <div id="dropzone" class="dropzone">
+            <input id="scan-file" class="visually-hidden" type="file" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.dcm,image/png,image/jpeg,image/tiff,image/bmp,application/dicom" aria-label="Choose a mammogram">
+            <button id="choose-file" class="choose-file" type="button">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 31V10m-8 8 8-8 8 8M11 29v8a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="choose-label">Choose a scan</span>
+              <span class="drop-hint">or drag and drop it here</span>
+            </button>
+            <div id="selected" class="selected-file" hidden>
+              <img id="upload-preview" alt="Preview of the selected mammogram" hidden>
+              <div><strong id="selected-name"></strong><p id="selected-info"></p><p id="preview-note" hidden>Preview will appear after analysis.</p></div>
+            </div>
+          </div>
+          <p class="file-requirements" id="file-requirements">PNG, JPEG, TIFF, BMP, or uncompressed DICOM. Up to 4 MB and 4 million pixels.</p>
+          <button id="analyse" class="button primary" type="button" disabled>Analyse scan <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <section class="sample-gallery" aria-labelledby="sample-title">
+            <div class="sample-heading"><h2 id="sample-title">Try a sample scan</h2><p>Each example runs through the live model.</p></div>
+            <div class="sample-list">
+              <button class="sample-button" type="button" data-sample="/assets/samples/sample-1.png" data-filename="cbis-ddsm-sample-1.png" aria-label="Analyse sample 1, CC view">
+                <img src="/assets/samples/sample-1-thumb.jpg" alt="" width="72" height="72" loading="lazy"><span><strong>Sample 1</strong><small>CC view</small></span>
+              </button>
+              <button class="sample-button" type="button" data-sample="/assets/samples/sample-2.png" data-filename="cbis-ddsm-sample-2.png" aria-label="Analyse sample 2, MLO view">
+                <img src="/assets/samples/sample-2-thumb.jpg" alt="" width="72" height="72" loading="lazy"><span><strong>Sample 2</strong><small>MLO view</small></span>
+              </button>
+              <button class="sample-button" type="button" data-sample="/assets/samples/sample-3.png" data-filename="cbis-ddsm-sample-3.png" aria-label="Analyse sample 3, CC view">
+                <img src="/assets/samples/sample-3-thumb.jpg" alt="" width="72" height="72" loading="lazy"><span><strong>Sample 3</strong><small>CC view</small></span>
+              </button>
+            </div>
+            <p id="sample-status" class="sample-status" role="status" hidden>Loading the sample scan...</p>
+            <p class="dataset-link">Want to test more images? <a href="https://www.kaggle.com/datasets/abdelrahmanelmugh/cbis-ddsm-1024fixed2" target="_blank" rel="noopener noreferrer">Explore the dataset on Kaggle</a>.</p>
+            <p class="sample-credit">CBIS-DDSM / The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2016.7O02S9CY" target="_blank" rel="noopener noreferrer">Lee et al., 2016</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+          </section>
+        </div>
+        <aside class="upload-context" aria-labelledby="context-title">
+          <h2 id="context-title">From scan to insight</h2>
+          <p>The saved models first locate candidate mass regions, then segment and classify each detected region.</p>
+          <dl class="output-list">
+            <div><dt>Segmentation</dt><dd>See the predicted mass region overlaid on the scan.</dd></div>
+            <div><dt>Classification</dt><dd>Review the model’s benign or malignant prediction and confidence.</dd></div>
+            <div><dt>Grad-CAM++</dt><dd>Explore the regions influencing the model’s malignant-class score.</dd></div>
+          </dl>
+          <p class="privacy-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" stroke-width="1.5"/></svg>Scans are processed in memory and are not saved by this app.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="processing" class="processing" aria-labelledby="processing-title" aria-busy="true" hidden>
+      <div class="processing-visual" aria-hidden="true"><svg viewBox="0 0 56 56" fill="none"><path d="M18 9H9v9m29-9h9v9M9 38v9h9m29-9v9h-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 28h32" stroke="currentColor" stroke-width="2"/></svg></div>
+      <h1 id="processing-title" tabindex="-1">Analysing your scan</h1>
+      <p id="processing-file"></p>
+      <progress aria-label="Analysis in progress"></progress>
+      <p class="muted" role="status">Running detection, segmentation, classification, and visualisation.<br>The first scan can take longer while the models load.</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="page-heading results-heading">
+        <div><h1 id="results-title" tabindex="-1">Analysis results</h1><p id="result-filename"></p><p id="report-date" class="print-only"></p></div>
+        <button id="export" class="button secondary ui-only" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 6V2h8v4M6 14H3V7h14v7h-3M6 11h8v7H6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Download PDF</button>
+      </div>
+      <div class="view-controls ui-only" role="group" aria-label="View options">
+        <span>View options</span>
+        <label><input id="show-boxes" type="checkbox" checked> Region boxes</label>
+        <label><input id="show-overlays" type="checkbox" checked> Mask and heatmap</label>
+      </div>
+      <div class="results-grid">
+        <figure class="image-panel">
+          <figcaption>Original scan</figcaption>
+          <div class="image-stage"><canvas id="original" role="img" aria-label="Original mammogram">Original mammogram</canvas></div>
+          <p>Grayscale intensities are normalised for display when needed.</p>
+        </figure>
+        <figure class="image-panel">
+          <figcaption>Segmentation overlay</figcaption>
+          <div class="image-stage"><canvas id="segmentation" role="img" aria-label="Predicted segmentation over the mammogram">Segmentation overlay</canvas></div>
+          <p id="segmentation-note">The red overlay marks the predicted mass region.</p>
+        </figure>
+        <figure class="image-panel">
+          <figcaption>Grad-CAM++ overlay</figcaption>
+          <div class="image-stage"><canvas id="heatmap" role="img" aria-label="Malignant-class activation over the mammogram">Grad-CAM++ overlay</canvas><p id="heatmap-unavailable" class="image-notice" hidden></p></div>
+          <p id="heatmap-note">Activation map for the malignant-class score.</p>
+        </figure>
+        <section class="summary-panel" aria-labelledby="summary-title">
+          <h2 id="summary-title">Classification summary</h2>
+          <div class="prediction-row"><span>Model prediction</span><strong id="prediction" class="prediction"></strong></div>
+          <dl class="analysis-details">
+            <div><dt>Model confidence</dt><dd id="confidence"></dd></div>
+            <div><dt>Detected regions</dt><dd id="region-count"></dd></div>
+            <div><dt>Analysis time</dt><dd id="elapsed"></dd></div>
+          </dl>
+          <p id="summary-text"></p>
+          <p class="summary-caveat">This is a research model output, not a clinical diagnosis.</p>
+        </section>
+      </div>
+      <div class="result-actions ui-only">
+        <button id="new-scan" class="button secondary" type="button">Analyse another scan</button>
+        <button id="rerun" class="button primary" type="button">Re-run current scan</button>
+      </div>
+    </section>
+
+    <p class="research-note">For research and demonstration only. Use de-identified images. Final interpretation requires a qualified clinician.</p>
+  </main>
+  <footer class="site-footer">
+    <span>A shared graduation project, adapted for the web.</span>
+    <a href="https://github.com/dilarasnmz/Tumor-Segmentation-Using-Deep-Learning" target="_blank" rel="noopener noreferrer">Original project and contributors <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </footer>
+</body>
+</html>

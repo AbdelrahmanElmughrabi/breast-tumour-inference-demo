@@ -1,0 +1,71 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.15",
+    "device": "cpu",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.6.0+cpu",
+      "torchvision": "0.21.0+cpu",
+      "ultralytics-opencv-headless": "8.4.56",
+      "segmentation-models-pytorch": "0.3.3",
+      "opencv-python-headless": "4.11.0.86"
+    }
+  },
+  "strict_checkpoint_load": true,
+  "weight_checksums_match": true,
+  "temperature": 1.6863961219787598,
+  "rss_mib": 1563.0,
+  "peak_rss_mib": 1566.1,
+  "samples": [
+    {
+      "sample": "Mass-Test_P_00016_LEFT_CC_FULL_255536750111234655207151937412512488011.png",
+      "first_request": true,
+      "wall_seconds": 9.399,
+      "inference_seconds": 9.293,
+      "label": "Benign",
+      "confidence": 1.0,
+      "detections": 1,
+      "cam_available": true,
+      "response_bytes": 42991
+    },
+    {
+      "sample": "Mass-Test_P_00016_LEFT_MLO_FULL_270374394211018877933728411350650815552.png",
+      "first_request": false,
+      "wall_seconds": 0.656,
+      "inference_seconds": 0.626,
+      "label": "Malignant",
+      "confidence": 0.9997627139091492,
+      "detections": 1,
+      "cam_available": true,
+      "response_bytes": 48614
+    },
+    {
+      "sample": "Mass-Test_P_00032_RIGHT_CC_FULL_223625729711909301138686555071367474770.png",
+      "first_request": false,
+      "wall_seconds": 0.471,
+      "inference_seconds": 0.448,
+      "label": "No Detection",
+      "confidence": null,
+      "detections": 0,
+      "cam_available": false,
+      "response_bytes": 35366
+    }
+  ],
+  "blank_image_policy": "pass",
+  "scope": "Local functional and parity checks on these samples, not a clinical accuracy evaluation.",
+  "reference_parity": [
+    {
+      "sample": "Mass-Test_P_00016_LEFT_CC_FULL_255536750111234655207151937412512488011.png",
+      "preprocessing_mask_probabilities_and_available_cam": "match"
+    },
+    {
+      "sample": "Mass-Test_P_00016_LEFT_MLO_FULL_270374394211018877933728411350650815552.png",
+      "preprocessing_mask_probabilities_and_available_cam": "match"
+    },
+    {
+      "sample": "Mass-Test_P_00032_RIGHT_CC_FULL_223625729711909301138686555071367474770.png",
+      "preprocessing_mask_probabilities_and_available_cam": "match"
+    }
+  ]
+}

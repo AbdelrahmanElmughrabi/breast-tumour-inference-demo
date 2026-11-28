@@ -1,0 +1,10 @@
+{
+  "detector_yolov8s.pt": {
+    "bytes": 21723408,
+    "sha256": "3735fb28f5b68494e2194bcc30c3910583e2927ed4e5acb64cd684fe2f4b6e4c"
+  },
+  "segmenter_bias_fixed_2cls.pth": {
+    "bytes": 26655579,
+    "sha256": "d4570c238bd70a7afc99c409c9f6b504be7d9dedfcfd47e2f26dbb8a57d0abdb"
+  }
+}
