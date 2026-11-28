@@ -66,7 +66,7 @@
           <dl class="output-list">
             <div><dt>Segmentation</dt><dd>See the predicted mass region overlaid on the scan.</dd></div>
             <div><dt>Classification</dt><dd>Review the model's benign or malignant prediction and confidence.</dd></div>
-            <div><dt>Grad-CAM++</dt><dd>Explore the regions influencing the model's malignant-class score.</dd></div>
+            <div><dt>Grad-CAM++</dt><dd>Explore malignant-class activation using the original preprocessing.</dd></div>
           </dl>
           <p class="privacy-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" stroke-width="1.5"/></svg>Scans are processed in memory and are not saved by this app.</p>
         </aside>
@@ -105,7 +105,7 @@
         <figure class="image-panel">
           <figcaption>Grad-CAM++ overlay</figcaption>
           <div class="image-stage"><canvas id="heatmap" role="img" aria-label="Malignant-class activation over the mammogram">Grad-CAM++ overlay</canvas><p id="heatmap-unavailable" class="image-notice" hidden></p></div>
-          <p id="heatmap-note">Activation map for the malignant-class score.</p>
+          <p id="heatmap-note">Original-preprocessing malignant-class activation. It explains a separate input from the classification shown.</p>
         </figure>
         <section class="summary-panel" aria-labelledby="summary-title">
           <h2 id="summary-title">Classification summary</h2>

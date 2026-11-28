@@ -76,7 +76,7 @@ function drawPanel(id, image, boxes) {
   const fontSize = Math.max(12, canvas.width / 42);
   ctx.font = '600 ' + fontSize + 'px "Segoe UI", sans-serif';
   ctx.lineWidth = Math.max(2, canvas.width / 250);
-  result.boxes.forEach((region) => {
+  boxes.forEach((region) => {
     const [x0, y0, x1, y1] = region.box;
     ctx.strokeStyle = region.trace ? '#ffe07a' : '#79ebad';
     ctx.fillStyle = ctx.strokeStyle;
@@ -97,8 +97,8 @@ function redraw() {
   const overlays = $('show-overlays').checked;
   const boxes = $('show-boxes').checked;
   drawPanel('original', images.original, false);
-  drawPanel('segmentation', overlays ? images.segmentation : images.original, boxes);
-  drawPanel('heatmap', overlays && images.heatmap ? images.heatmap : images.original, boxes);
+  drawPanel('segmentation', overlays ? images.segmentation : images.original, boxes ? result.boxes : null);
+  drawPanel('heatmap', overlays && images.heatmap ? images.heatmap : images.original, boxes ? result.cam_boxes : null);
 }
 async function displayResult(data) {
   result = data;
@@ -128,7 +128,7 @@ async function displayResult(data) {
     ? 'No region was classified. There is no activation map.'
     : 'Grad-CAM++ was unavailable for this scan.';
   $('heatmap-note').textContent = data.cam_available
-    ? 'Activation map for the malignant-class score.'
+    ? 'Original-preprocessing malignant-class activation. It explains a separate input from the classification shown.'
     : 'No substitute heatmap is shown.';
   $('show-boxes').checked = true;
   $('show-overlays').checked = true;

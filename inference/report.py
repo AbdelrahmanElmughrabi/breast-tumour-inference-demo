@@ -56,7 +56,7 @@ def make_report(report):
                   else "A malignant prediction takes priority across detected regions."),
         Spacer(1, 16), paragraph("Research output, not a clinical diagnosis.", caption),
     ]
-    cam_note = ("Malignant-class activation. Display uses the selected view options."
+    cam_note = ("Original-preprocessing malignant-class activation; separate from the classification shown."
                 if report.cam_available else "Activation map unavailable. Original scan is shown.")
     cells = [
         [image_cell("original", "Original scan", "Normalised display of the uploaded scan."),

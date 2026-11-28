@@ -143,6 +143,30 @@ def _preprocess_for_classifier(crop_rgb: np.ndarray) -> torch.Tensor:
     return t.unsqueeze(0)   # (1, 3, 256, 256)
 
 
+def _original_heatmap_rgb(image: np.ndarray) -> np.ndarray:
+    """Reproduce the original web/desktop intensity conversion for Grad-CAM++."""
+    gray = _normalize_to_uint8(image)
+    if gray.ndim == 3:
+        if gray.shape[2] == 1:
+            gray = gray[:, :, 0]
+        else:
+            conversion = cv2.COLOR_BGRA2GRAY if gray.shape[2] == 4 else cv2.COLOR_BGR2GRAY
+            gray = cv2.cvtColor(gray, conversion)
+    return _load_raw_rgb(gray)
+
+
+def _original_heatmap_tensor(rgb_crop: np.ndarray) -> torch.Tensor:
+    """Preserve the original CLAHE/unsharp/top-hat channels for the heatmap only."""
+    gray = cv2.cvtColor(rgb_crop, cv2.COLOR_RGB2GRAY)
+    ch0 = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+    blurred = cv2.GaussianBlur(gray, (0, 0), 3.0)
+    ch1 = np.clip(gray.astype(np.float32) * 1.5 - blurred.astype(np.float32) * 0.5,
+                  0, 255).astype(np.uint8)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    ch2 = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
+    return _preprocess_for_classifier(cv2.merge([ch0, ch1, ch2]))
+
+
 def _softmax2_probs(cls_logits: torch.Tensor):
     """Return (p_benign, p_malig) from 2-class or binary logits."""
     logits = cls_logits.detach().float().cpu().view(-1)
@@ -281,6 +305,43 @@ class Run831Pipeline:
     # Prediction
     # ------------------------------------------------------------------
 
+    def _original_heatmap(self, image: np.ndarray):
+        # This explains the original preprocessing, independently of current classification.
+        rgb = _original_heatmap_rgb(image)
+        h, w = rgb.shape[:2]
+        full_cam = np.zeros((h, w), np.float32)
+        regions = []
+        if self._gradcam is None:
+            return rgb, full_cam, regions
+        res = self._detector.predict(
+            rgb[..., ::-1], imgsz=YOLO_IMGSZ, conf=YOLO_CONF, iou=YOLO_IOU,
+            verbose=False, device="cpu",
+        )[0]
+        if res.boxes is None or len(res.boxes) == 0:
+            return rgb, full_cam, regions
+        boxes = res.boxes.xyxy.cpu().numpy().copy()
+        boxes[:, [0, 2]] *= w / res.orig_shape[1]
+        boxes[:, [1, 3]] *= h / res.orig_shape[0]
+        boxes, confs = _second_nms(boxes, res.boxes.conf.cpu().numpy(), SECOND_NMS_IOU)
+        from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+        for k in confs.argsort()[::-1][:YOLO_TOPK]:
+            crop, x0, y0, x1, y1 = _expand_bbox_crop(rgb, boxes[k])
+            if x1 - x0 < 4 or y1 - y0 < 4:
+                continue
+            regions.append({"box": [x0, y0, x1, y1], "confidence": float(confs[k]), "trace": False})
+            try:
+                cam = self._gradcam(
+                    input_tensor=_original_heatmap_tensor(crop).to(self.device),
+                    targets=[ClassifierOutputTarget(1)],
+                )[0]
+                full_cam[y0:y1, x0:x1] = np.maximum(
+                    full_cam[y0:y1, x0:x1],
+                    cv2.resize(cam, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR),
+                )
+            except Exception as exc:
+                logger.debug("Original-pipeline GradCAM++ failed: %s", exc)
+        return rgb, full_cam, regions
+
     def predict(self, image: np.ndarray) -> dict:
         if not self._loaded:
             self.load()
@@ -300,7 +361,6 @@ class Run831Pipeline:
         )[0]
 
         full_mask = np.zeros((h, w), np.float32)
-        full_cam  = np.zeros((h, w), np.float32)
         dets: list[dict]      = []
         raw_detections: list[dict] = []
         low_conf_probe: list[dict] = []
@@ -354,26 +414,6 @@ class Run831Pipeline:
                     full_mask[y0_b:y1_b, x0_b:x1_b], pm_crop
                 )
 
-                # GradCAM++ heatmap remapped to same region
-                if self._gradcam is not None:
-                    try:
-                        from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
-                        cam_map = self._gradcam(
-                            input_tensor=x_tensor,
-                            targets=[ClassifierOutputTarget(1)],
-                        )[0]
-                        cam_crop = cv2.resize(
-                            cam_map,
-                            (crop_w, crop_h),
-                            interpolation=cv2.INTER_LINEAR,
-                        )
-                        full_cam[y0_b:y1_b, x0_b:x1_b] = np.maximum(
-                            full_cam[y0_b:y1_b, x0_b:x1_b], cam_crop
-                        )
-                    except Exception as cam_exc:
-                        logger.debug("[Run831] GradCAM++ failed for det %d: %s",
-                                     k, cam_exc)
-
                 p_benign, p_malig = _softmax2_probs(cls_logits)
                 label = "Malignant" if p_malig >= MALIG_THRESHOLD else "Benign"
                 logger.debug(
@@ -410,10 +450,17 @@ class Run831Pipeline:
             except Exception:
                 pass
 
+        try:
+            cam_rgb, full_cam, cam_boxes = self._original_heatmap(image)
+        except Exception as exc:
+            logger.warning("Original-pipeline heatmap unavailable: %s", exc)
+            cam_rgb, full_cam, cam_boxes = rgb, np.zeros((h, w), np.float32), []
         cam_available = bool(self._gradcam is not None and full_cam.max() > 0)
 
         return {
             "cam_available":              cam_available,
+            "cam_rgb":                    cam_rgb,
+            "cam_boxes":                  cam_boxes,
             "rgb":                        rgb,
             "mask":                       full_mask,
             "cam":                        full_cam,

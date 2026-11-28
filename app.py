@@ -190,7 +190,7 @@ def format_result(image, out, elapsed):
     heatmap = None
     if cam_available:
         heat = cv2.applyColorMap(np.uint8(np.clip(out["cam"], 0, 1) * 255), cv2.COLORMAP_JET)
-        heatmap = cv2.addWeighted(rgb, 0.6, cv2.cvtColor(heat, cv2.COLOR_BGR2RGB), 0.4, 0)
+        heatmap = cv2.addWeighted(out["cam_rgb"], 0.6, cv2.cvtColor(heat, cv2.COLOR_BGR2RGB), 0.4, 0)
     boxes = [{"box": list(d["box"]), "confidence": float(d["conf"]), "trace": False}
              for d in detections]
     if not boxes:
@@ -205,6 +205,7 @@ def format_result(image, out, elapsed):
         "segmentation_pixels": int(mask.sum()),
         "cam_available": cam_available,
         "cam_target": "malignant",
+        "cam_boxes": out.get("cam_boxes", []),
         "images": {
             "original": jpeg_data_uri(original),
             "segmentation": jpeg_data_uri(segmentation),

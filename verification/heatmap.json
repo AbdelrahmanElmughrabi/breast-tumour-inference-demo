@@ -1,0 +1,43 @@
+{
+  "original_heatmap_reference_commit": "9800028e3111e632b02f23d39976c70a9ebad7fc",
+  "segmentation_and_classification_reference_commit": "b46da2f72b6de913be6fd809cc71b3aba829e167",
+  "checks": [
+    {
+      "sample": "sample-1.png",
+      "segmentation_unchanged": true,
+      "classification_unchanged": true,
+      "heatmap_array_matches_original_exactly": true,
+      "heatmap_jpeg_matches_original_exactly": true,
+      "heatmap_boxes_match_original": true,
+      "segmentation_pixels": 10547,
+      "label": "Benign",
+      "confidence": 0.5528622567653656,
+      "wall_seconds": 0.753
+    },
+    {
+      "sample": "sample-2.png",
+      "segmentation_unchanged": true,
+      "classification_unchanged": true,
+      "heatmap_array_matches_original_exactly": true,
+      "heatmap_jpeg_matches_original_exactly": true,
+      "heatmap_boxes_match_original": true,
+      "segmentation_pixels": 2816,
+      "label": "Malignant",
+      "confidence": 0.9688140153884888,
+      "wall_seconds": 0.656
+    },
+    {
+      "sample": "sample-3.png",
+      "segmentation_unchanged": true,
+      "classification_unchanged": true,
+      "heatmap_array_matches_original_exactly": true,
+      "heatmap_jpeg_matches_original_exactly": true,
+      "heatmap_boxes_match_original": true,
+      "segmentation_pixels": 8409,
+      "label": "Malignant",
+      "confidence": 0.823237955570221,
+      "wall_seconds": 0.609
+    }
+  ],
+  "scope": "Exact local CPU array/JPEG comparisons on three public samples; heatmap explains the original preprocessing independently of current classification."
+}
